@@ -1,0 +1,7 @@
+torch
+transformers>=4.56
+datasets
+scikit-learn
+umap-learn
+pandas
+matplotlib

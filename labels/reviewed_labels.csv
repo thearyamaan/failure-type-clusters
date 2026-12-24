@@ -1,0 +1,51 @@
+step_id,llm_label,final_label
+gsm8k-110-step4,calculation error,calculation error
+math-7-step2,wrong formula or concept,wrong formula or concept
+math-143-step1,calculation error,calculation error
+gsm8k-77-step3,calculation error,calculation error
+gsm8k-181-step3,misread the problem,misread the problem
+math-783-step0,wrong formula or concept,wrong formula or concept
+gsm8k-10-step0,wrong formula or concept,wrong formula or concept
+math-577-step3,calculation error,calculation error
+gsm8k-78-step1,misread the problem,misread the problem
+math-377-step10,invalid logical step,invalid logical step
+gsm8k-55-step0,misread the problem,misread the problem
+gsm8k-118-step1,misread the problem,misread the problem
+gsm8k-109-step1,misread the problem,misread the problem
+math-53-step1,wrong formula or concept,wrong formula or concept
+math-363-step2,invalid logical step,invalid logical step
+math-234-step1,calculation error,calculation error
+gsm8k-30-step2,misread the problem,misread the problem
+math-265-step1,calculation error,calculation error
+gsm8k-184-step2,misread the problem,misread the problem
+gsm8k-86-step1,wrong formula or concept,wrong formula or concept
+gsm8k-2-step1,calculation error,calculation error
+math-342-step0,calculation error,calculation error
+math-253-step3,invalid logical step,invalid logical step
+math-479-step3,misread the problem,misread the problem
+math-144-step0,wrong formula or concept,wrong formula or concept
+math-111-step1,wrong formula or concept,wrong formula or concept
+gsm8k-72-step3,wrong formula or concept,wrong formula or concept
+gsm8k-135-step2,invalid logical step,invalid logical step
+math-618-step5,calculation error,calculation error
+math-42-step1,misread the problem,misread the problem
+math-390-step0,wrong formula or concept,wrong formula or concept
+gsm8k-163-step2,invalid logical step,invalid logical step
+gsm8k-82-step7,invalid logical step,invalid logical step
+math-579-step6,calculation error,calculation error
+gsm8k-192-step2,misread the problem,misread the problem
+math-23-step3,invalid logical step,invalid logical step
+gsm8k-132-step1,wrong formula or concept,wrong formula or concept
+math-480-step1,wrong formula or concept,wrong formula or concept
+math-274-step2,calculation error,calculation error
+math-622-step3,calculation error,calculation error
+math-467-step3,calculation error,calculation error
+gsm8k-29-step1,misread the problem,misread the problem
+math-67-step5,calculation error,calculation error
+math-279-step0,calculation error,calculation error
+gsm8k-24-step1,unjustified assumption,unjustified assumption
+gsm8k-182-step2,calculation error,calculation error
+math-443-step2,calculation error,calculation error
+gsm8k-104-step2,unjustified assumption,unjustified assumption
+gsm8k-63-step2,misread the problem,misread the problem
+math-26-step0,invalid logical step,invalid logical step
