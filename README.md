@@ -1,0 +1,110 @@
+# Do wrong maths steps cluster by error type?
+
+A small pilot on first-wrong steps, hidden states and hand labels.
+
+## Question
+
+When a language model's step-by-step maths solution goes wrong, do the first wrong steps fall into distinct groups inside a model's hidden states, and do those groups match the error types a person would name?
+
+## Setup
+
+- **Data:** [ProcessBench](https://huggingface.co/datasets/Qwen/ProcessBench) (Apache 2.0), where experts marked the earliest wrong step in each solution. I use 600 first-wrong steps: all 207 from the `gsm8k` split and 393 sampled from `math`. As a control, I also keep the correct step just before each error, when there is one.
+- **Model:** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), because it is open, fits a free Colab T4 in half precision, and can do school maths itself.
+- **Layers:** 7, 14, 21 and 28 of 28 (early, middle, late, last).
+
+## Method
+
+1. Feed the model the problem and the steps up to the target step, then average the hidden states over that step's tokens. This gives one 1,536-number vector per step and layer.
+2. Label 50 randomly drawn error steps by hand **before looking at any clusters**, then label them again later the same day, in a different order and without seeing the first pass. I worked some of the first pass out on paper before entering it, so the times in `labels/label_times.json` show when I entered labels, not how long I spent on them. An LLM then labelled the same 50 separately, and I settled each disagreement, still before any clustering.
+3. Standardise the vectors, reduce them to 50 dimensions with PCA, and run k-means for k = 3 to 8. The k with the highest silhouette score is used.
+4. Compare clusters with the hand labels using the adjusted Rand index (ARI: about 0 for chance, 1 for a perfect match) and normalised mutual information (NMI).
+5. Repeat the clustering on the step's text alone (TF-IDF) as a baseline. Hidden states are only interesting if they beat it.
+6. Check stability over 10 random seeds, and check that a logistic regression can tell error steps from correct ones.
+
+**Label definitions.** When two fit, I pick the mistake that happened first.
+
+| Label | Definition |
+|---|---|
+| Calculation error | The method is right, but the arithmetic, algebra or counting is carried out wrongly. |
+| Wrong formula or concept | It uses a formula, theorem or definition that is false or does not apply here. |
+| Invalid logical step | The conclusion does not follow from what came before, though no formula or sum is wrong. |
+| Misread the problem | It contradicts, drops or swaps something the problem states or asks for. |
+| Unjustified assumption | It relies on something neither given nor proved, such as a guessed value or a special case. |
+| Other | None of the above fits, or the step looks correct to me. |
+
+## Results
+
+<!-- results:start -->
+| Clustered on | k | ARI with my labels | Chance level (95%) | NMI | Stability across seeds | Error-vs-correct probe |
+|---|---|---|---|---|---|---|
+| Layer 7 | 4 | 0.23 | 0.06 | 0.36 | 0.76 | 69.0% |
+| Layer 14 | 4 | 0.21 | 0.05 | 0.32 | 0.72 | 72.0% |
+| Layer 21 | 4 | 0.25 | 0.05 | 0.38 | 0.82 | 71.8% |
+| Layer 28 | 4 | 0.24 | 0.06 | 0.35 | 0.74 | 71.1% |
+| Text only (TF-IDF) | 3 | 0.20 | 0.06 | 0.31 | 0.49 | 63.7% |
+
+- **Self-agreement on the hand labels (Cohen's kappa):** 1.00 (same label on 100% of the 50 steps; second pass begun 8 minutes after the first ended).
+- **Probe reference points:** guessing scores 50%; step position and length alone score 63.6%.
+- **Check against an LLM:** an LLM (Claude Opus 5.6) labelled the same 50 steps separately (kappa with my first pass 0.89). After comparing, I changed 4 of my 50 labels; the scores above use the final labels.
+- The figure shows layer 7, the hidden layer with the highest silhouette score.
+
+<details><summary>Extra checks: topic, and hidden states against text</summary>
+
+- **Match with the source dataset (GSM8K or MATH), ARI:** Layer 7 0.41, Layer 14 0.37, Layer 21 0.38, Layer 28 0.37, Text only (TF-IDF) 0.05.
+- **Inside each dataset, ARI (GSM8K / MATH):** Layer 7 0.03 / 0.48, Layer 14 0.06 / 0.39, Layer 21 0.03 / 0.53, Layer 28 0.03 / 0.46, Text only (TF-IDF) 0.07 / 0.43. Chance level when labels are shuffled only within a dataset: at most 0.09.
+- **Hidden states minus text, ARI with my final labels (95% interval):** Layer 7 0.03 (-0.10 to 0.18), Layer 14 0.01 (-0.13 to 0.17), Layer 21 0.05 (-0.08 to 0.20), Layer 28 0.04 (-0.08 to 0.19).
+- **Hidden states minus text, ARI with my original labels (95% interval):** Layer 7 0.13 (-0.01 to 0.28), Layer 14 0.09 (-0.06 to 0.28), Layer 21 0.14 (0.00 to 0.30), Layer 28 0.14 (-0.01 to 0.29).
+- **ARI with my original labels:** Layer 7 0.31, Layer 14 0.28, Layer 21 0.33, Layer 28 0.32, Text only (TF-IDF) 0.19.
+
+</details>
+<!-- results:end -->
+
+## Figure
+
+![UMAP of the 600 first-wrong steps, coloured by cluster, with hand labels as marker shapes](figures/umap_clusters.png)
+
+UMAP is used only to draw this picture. The clustering happens in the 50 PCA dimensions.
+
+## What I learned
+
+The clusters match the error types better than chance (ARI 0.21 to 0.25, against a chance level of about 0.06), but clustering the plain text does almost as well (0.20), and 50 labels are too few to tell the two apart. So this pilot does not show that hidden states group mistakes by type.
+
+The clusters look more like kinds of maths than kinds of mistakes. In layer 7, 13 of the 17 calculation errors fall in an algebra-heavy cluster, and 11 of the 12 misreadings fall in a word-problem cluster. Within the GSM8K steps alone, the match almost disappears (ARI 0.03 to 0.06).
+
+The control worked better: a simple classifier tells an error step from the correct step before it 69% to 72% of the time, against 64% for text or position alone. The vectors carry some information about *whether* a step is wrong, but not clearly about *how*. The labels matter too: with my original ones, before I changed four, hidden states led text by more (0.28 to 0.33, against 0.19).
+
+## Limits
+
+- The model mostly reads solutions written by **other** models, so this shows how it represents those steps, not why the original model failed.
+- There are only 50 hand labels, all from one annotator, so the ARI is noisy. The chance column in the results shows how noisy.
+- I did both labelling passes on the same day, so I may have remembered some answers. The self-agreement score is probably higher than it would be after a longer gap.
+- It covers one domain (maths), one small model, and one way of summarising a step (the average over its tokens).
+
+## Next
+
+- **Remove the topic.** Cluster within one kind of maths, or use the change in hidden state from the last correct step to the wrong one, so that the subject of the problem cancels out.
+- **Study a model's own mistakes.** Have the model write the solutions, use the lab's first-wrong-step methods to find where each one fails, and take the hidden states from the model that made the error. Then repeat with larger models.
+- **Get stronger labels.** Label more steps, add a second annotator, and leave days between passes.
+- **Name the clusters with an LLM agent,** and check whether its names describe the mistake or only the topic.
+
+## How to run
+
+**Colab:** open [01_extract.ipynb](https://colab.research.google.com/github/thearyamaan/failure-type-clusters/blob/main/01_extract.ipynb) or [02_cluster.ipynb](https://colab.research.google.com/github/thearyamaan/failure-type-clusters/blob/main/02_cluster.ipynb), choose a T4 GPU runtime, and run all. The vectors are not in git because of their size, so `02_cluster.ipynb` runs the extraction first when they are missing. The numbers above come from a run on an Apple GPU; another GPU can shift them slightly.
+
+**Locally** (Python 3.11 or newer):
+
+```bash
+pip install -r requirements.txt jupyter
+```
+
+Run `01_extract.ipynb`, then label with `python label.py 1` (and `python label.py 2` for the second pass, ideally days later), then run `02_cluster.ipynb`, which fills in the results above.
+
+| File | What it is |
+|---|---|
+| `01_extract.ipynb` | Data, model, one vector per step and layer |
+| `label.py` | Small browser page for hand-labelling |
+| `02_cluster.ipynb` | Clustering, comparisons, figure; writes the results table |
+| `labels/hand_labels.csv` | The 50 hand-labelled steps, two passes |
+| `labels/reviewed_labels.csv` | The LLM's labels and my final labels |
+
+The hand labels are my own; I changed four of them after comparing with an LLM's labels (`labels/reviewed_labels.csv`).
