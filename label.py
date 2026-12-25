@@ -2,6 +2,7 @@
 
     python label.py 1     first pass
     python label.py 2     second pass, in a different order, without seeing the first
+    python label.py 3     third pass after a longer gap, again in a new order
 
 Every answer is saved straight to labels/hand_labels.csv, so you can stop and resume.
 """
@@ -39,7 +40,7 @@ def read_csv(path):
 def write_labels(rows):
     tmp = LABELS.with_suffix(".tmp")
     with open(tmp, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, ["step_id", "step_text", "label_pass1", "label_pass2"], lineterminator="\n")
+        writer = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     tmp.replace(LABELS)
@@ -117,15 +118,18 @@ addEventListener("load", () => {
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("1", "2"):
+    if len(sys.argv) != 2 or sys.argv[1] not in ("1", "2", "3"):
         sys.exit(__doc__)
     number = sys.argv[1]
     column = f"label_pass{number}"
     rows = read_csv(LABELS)
     times = json.loads(TIMES.read_text()) if TIMES.exists() else {}
 
-    if number == "2" and not all(r["label_pass1"] for r in rows):
-        sys.exit("Finish the first pass before starting the second.")
+    for earlier in range(1, int(number)):
+        if not all(r[f"label_pass{earlier}"] for r in rows):
+            sys.exit(f"Finish pass {earlier} before starting pass {number}.")
+    for r in rows:
+        r.setdefault(column, "")   # the sheet starts with two label columns; pass 3 adds its own
 
     context = {s["step_id"]: s for s in read_csv(STEPS)}
     # A different order in each pass, so position gives no hint about the earlier answer.
