@@ -70,7 +70,7 @@ UMAP is used only to draw this picture. The clustering happens in the 50 PCA dim
 
 The clusters match the error types better than chance (ARI 0.21 to 0.25, against a chance level of about 0.06), but clustering the plain text does almost as well (0.20), and 50 labels are too few to tell the two apart. So this pilot does not show that hidden states group mistakes by type.
 
-The clusters look more like kinds of maths than kinds of mistakes. In layer 7, 13 of the 17 calculation errors fall in an algebra-heavy cluster, and 11 of the 12 misreadings fall in a word-problem cluster. Within the GSM8K steps alone, the match almost disappears (ARI 0.03 to 0.06).
+The clusters look more like kinds of maths than kinds of mistakes. In layer 7, 13 of the 17 calculation errors fall in an algebra-heavy cluster, and 11 of the 12 misreadings fall in a word-problem cluster. Within the GSM8K steps alone, the match almost disappears (ARI 0.03 to 0.06). Within the MATH steps it holds (0.39 to 0.53), but plain text does about as well (0.43).
 
 The control worked better: a simple classifier tells an error step from the correct step before it 69% to 72% of the time, against 64% for text or position alone. The vectors carry some information about *whether* a step is wrong, but not clearly about *how*. The labels matter too: with my original ones, before I changed four, hidden states led text by more (0.28 to 0.33, against 0.19). My third pass gives a similar lead (0.28 to 0.31, against 0.20). On that pass I also chose a different type for 6 of the 50 steps, so for some mistakes the line between types is blurry.
 
