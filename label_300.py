@@ -2,6 +2,7 @@
 
     python label_300.py       opens the first sitting that isn't finished
     python label_300.py 3     opens the third sitting
+    python label_300.py again    30 of the labelled steps once more, to see how often I agree with myself
 
 Every answer is saved straight to labels/round2_labels.csv, so you can stop and carry on later.
 The page never loads the second person's labels or any groups.
@@ -9,6 +10,7 @@ The page never loads the second person's labels or any groups.
 
 import csv
 import json
+import random
 import sys
 import webbrowser
 from datetime import datetime
@@ -23,6 +25,7 @@ PORT = 8767
 ROOT = Path(__file__).parent
 STEPS = ROOT / "data" / "first_wrong_steps.jsonl"
 LABELS = ROOT / "labels" / "round2_labels.csv"
+AGAIN = ROOT / "labels" / "round2_labels_again.csv"
 IN_ONE_SITTING = 50
 
 
@@ -53,6 +56,13 @@ def first_unfinished(rows, labels):
     """Return the number of the first sitting with a step that has no label, or the last one if all are done."""
     parts = sittings(rows)
     return next((n for n, part in enumerate(parts, 1) if any(row["key"] not in labels for row in part)), len(parts))
+
+
+def pick_again(rows, labels, count=30, seed=42):
+    """Return 30 steps to label a second time, at random. They're the same ones each time it's called."""
+    if any(row["key"] not in labels for row in rows):
+        sys.exit("Label every step once before labelling any again.")
+    return random.Random(seed).sample(rows, count)
 
 
 PAGE = r"""<!DOCTYPE html>
@@ -178,11 +188,17 @@ def make_server(rows, path=LABELS, port=PORT):
 
 def main():
     rows = [json.loads(line) for line in STEPS.read_text(encoding="utf-8").split("\n") if line]
-    parts, labels = sittings(rows), load_labels()
+    parts, labels, path = sittings(rows), load_labels(), LABELS
+    if sys.argv[1:] == ["again"]:
+        first, rows, path = labels, pick_again(rows, labels), AGAIN
+        parts, labels, sys.argv = sittings(rows), load_labels(AGAIN), sys.argv[:1]
+        done = [row["key"] for row in rows if row["key"] in labels]
+        if len(done) == len(rows):
+            sys.exit(f"You gave the same label to {sum(first[key]['label'] == labels[key]['label'] for key in done)} of {len(done)} steps.")
     number = int(sys.argv[1]) if len(sys.argv) == 2 and sys.argv[1].isdigit() else first_unfinished(rows, labels)
     if len(sys.argv) > 2 or not 1 <= number <= len(parts):
         sys.exit(__doc__)
-    server = make_server(rows)
+    server = make_server(rows, path)
     url = f"http://localhost:{PORT}/{number}"
     print(f"{sum(row['key'] in labels for row in rows)} of {len(rows)} steps labelled. Open {url} (Ctrl+C to stop)")
     if sys.stdout.isatty():

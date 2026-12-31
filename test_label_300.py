@@ -6,7 +6,7 @@ import urllib.request
 import pytest
 
 from choose_steps import choose
-from label_300 import first_unfinished, load_labels, make_page, make_server, save_label
+from label_300 import first_unfinished, load_labels, make_page, make_server, pick_again, save_label
 
 
 def row(n, wrong=2):
@@ -66,3 +66,13 @@ def test_the_server_saves_only_real_answers(tmp_path):
         assert '"label": "other"' in urllib.request.urlopen(url + "/2").read().decode()
     finally:
         server.shutdown()
+
+
+def test_thirty_steps_come_back_only_after_all_are_labelled():
+    labels = {step["key"]: {"label": "other"} for step in ROWS}
+    chosen = pick_again(ROWS, labels)
+    assert len({step["key"] for step in chosen}) == 30 and chosen == pick_again(ROWS, labels)
+    del labels[ROWS[0]["key"]]
+    with pytest.raises(SystemExit):
+        pick_again(ROWS, labels)
+    assert '"label": "other"' not in make_page(chosen, 1, {})  # the first label isn't on the page
