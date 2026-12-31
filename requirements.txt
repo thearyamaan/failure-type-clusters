@@ -7,3 +7,4 @@ pandas
 matplotlib
 math-verify[antlr4_13_2]
 pytest
+requests

@@ -137,6 +137,8 @@ Run `01_extract.ipynb`, then label with `python label.py 1` (then `python label.
 | `label_100.py`, `data/second_labeller.jsonl` | The page and the 100 steps for the second person |
 | `choose_steps.py`, `label_300.py` | Collects the steps to label, and the page I label them on |
 | `states.py` | Saves the hidden states at each mistake and the step before |
+| `check_labels.py` | How often the second person and I agree (kappa) |
 | `groups.py` | Groups the mistakes four ways and scores each way |
+| `name_groups.py` | A language model names each group, and a judge tests the names against random groups |
 
 The hand labels are my own; I changed four of them after comparing with an LLM's labels (`labels/reviewed_labels.csv`).
