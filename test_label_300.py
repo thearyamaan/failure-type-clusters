@@ -24,7 +24,7 @@ def test_the_second_persons_steps_come_first_and_300_have_a_step_before():
     assert sum(step["wrong"] > 1 for step in chosen) == 300
     assert all(step["wrong"] > 1 for step in chosen[100:])
     assert len({step["key"] for step in chosen}) == len(chosen) == 326
-    assert chosen == choose(second, settled)
+    assert choose(second, settled[:250]) == chosen[:len(choose(second, settled[:250]))]  # later answers only add steps at the end
 
 
 def test_the_page_stops_at_the_wrong_step():
@@ -69,10 +69,13 @@ def test_the_server_saves_only_real_answers(tmp_path):
 
 
 def test_thirty_steps_come_back_only_after_all_are_labelled():
-    labels = {step["key"]: {"label": "other"} for step in ROWS}
-    chosen = pick_again(ROWS, labels)
-    assert len({step["key"] for step in chosen}) == 30 and chosen == pick_again(ROWS, labels)
-    del labels[ROWS[0]["key"]]
-    with pytest.raises(SystemExit):
-        pick_again(ROWS, labels)
+    rows = [row(n) for n in range(300)]
+    labels = {step["key"]: {"label": "other"} for step in rows}
+    chosen = pick_again(rows, labels)
+    assert len({step["key"] for step in chosen}) == 30 and chosen == pick_again(rows, labels)
     assert '"label": "other"' not in make_page(chosen, 1, {})  # the first label isn't on the page
+    with pytest.raises(SystemExit):
+        pick_again(rows[:299], labels)  # the list isn't complete
+    del labels[rows[0]["key"]]
+    with pytest.raises(SystemExit):
+        pick_again(rows, labels)

@@ -17,6 +17,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from choose_steps import WITH_A_STEP_BEFORE
 from label import DEFINITIONS
 from label_100 import EXAMPLES
 from maths_text import tidy
@@ -58,10 +59,19 @@ def first_unfinished(rows, labels):
     return next((n for n, part in enumerate(parts, 1) if any(row["key"] not in labels for row in part)), len(parts))
 
 
+def stop_if_unfinished(rows, labels):
+    """Stop the program unless the list has its 300 steps with a step before them, and every step has a label."""
+    have = sum(row["wrong"] > 1 for row in rows)
+    if have < WITH_A_STEP_BEFORE:
+        sys.exit(f"The list isn't complete yet: {have} of {WITH_A_STEP_BEFORE} steps with a step before them.")
+    left = sum(row["key"] not in labels for row in rows)
+    if left:
+        sys.exit(f"{left} of {len(rows)} steps still need a label.")
+
+
 def pick_again(rows, labels, count=30, seed=42):
     """Return 30 steps to label a second time, at random. They're the same ones each time it's called."""
-    if any(row["key"] not in labels for row in rows):
-        sys.exit("Label every step once before labelling any again.")
+    stop_if_unfinished(rows, labels)
     return random.Random(seed).sample(rows, count)
 
 

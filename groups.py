@@ -91,15 +91,13 @@ def by_chance(labels, groups, times=1000, seed=SEED):
 
 
 def main(name=None):
-    from label_300 import load_labels
+    from label_300 import load_labels, stop_if_unfinished
     from solutions import MODEL_NAME
     from states import STEPS, spaces_file
     name = name or MODEL_NAME
     everything = [json.loads(line) for line in STEPS.read_text(encoding="utf-8").split("\n") if line]
     saved = load_labels()
-    left = sum(row["key"] not in saved for row in everything)
-    if left:
-        sys.exit(f"{left} of {len(everything)} steps still need a label. No groups are made before that.")
+    stop_if_unfinished(everything, saved)  # no groups are made before that
     rows = [row for row in everything if row["wrong"] > 1]
     labels = np.array([saved[row["key"]]["label"] for row in rows])
     texts = [row["steps"][row["wrong"] - 1] for row in rows]

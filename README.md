@@ -90,19 +90,19 @@ The pilot left three doubts: the model was reading other models' mistakes, the t
 1. **Compare.** The first step with a result that no correct solution to the same problem has is the suspect.
 2. **Restart.** The model starts again 16 times from just before the suspect, and 16 times from just after it. If it usually recovers from before (at least 8 of 16) and almost never from after (at most 1), that step is where it went wrong. If not, the search moves earlier or later.
 
-The first 250 solutions I tested gave a clear answer for 163. For the rest it says so instead of guessing.
+The 498 solutions I've tested, one from each problem, gave a clear answer for 336. For the rest it says so instead of guessing. Only 241 of the 336 have a step before the mistake, so I'm testing a second failed solution from some of the problems to reach 300.
 
 **Does it find the right step?** I chose the first wrong step in 50 solutions myself, before seeing any of its answers. The bar was 40 matches. It matched **45 of 50** (95% range 79% to 96%). A step picked at random would match about 14. In three of the five misses, I had picked an earlier slip that the model could still recover from, and in one I couldn't tell. `python check_finder.py` repeats the comparison.
 
 **Fixed before any step was labelled:**
 
-- **The steps.** The second person's 100 come first. Then I add settled solutions at random until 300 of the steps have a step before them. A mistake in the very first step has no change to look at, so it can't be grouped.
+- **The steps.** The second person's 100 come first. Then I add other settled solutions, in the random order they were tested, until 300 of the steps have a step before them. If one failed solution from each problem isn't enough, second ones follow at the end. A mistake in the very first step has no change to look at, so it can't be grouped.
 - **Four ways to group.** A: the hidden state at the wrong step. B: the change from the step before. C: that change, minus the ordinary change. D: the text of the step.
 - **The ordinary change** is the average change at the same place in up to 8 correct solutions to the same problem. It has to be separate for each problem: taking one average away from every step moves them all by the same amount, and the groups don't change.
 - **Six groups** each time, because there are six kinds of mistake, and **layer 21**, because it scored highest in round one. Other layers and numbers of groups are only a check.
 - **The 95% range** comes from drawing whole problems again and again, because two mistakes on one problem aren't independent. Each grouping is also scored against the step's place in the solution, in case it only sorts early steps from late ones.
 
-`groups.py` refuses to run until every step has a label.
+`groups.py` refuses to run until the list is complete and every step has a label.
 
 **Next:**
 

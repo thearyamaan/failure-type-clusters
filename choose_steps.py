@@ -1,14 +1,14 @@
 """Round two, step 4: collect the first wrong steps to label. Run with: python choose_steps.py
 
-The second person's 100 come first, in the same order. After them come other settled solutions, in a
-random order, until 300 of the steps have a step before them. A mistake in the very first step has
+The second person's 100 come first, in the same order. After them come other settled solutions, in the
+order the finder tested them, until 300 of the steps have a step before them. That order was already
+random, and keeping it means that later answers only add steps at the end. A mistake in the very first step has
 no step before it, so there is no change to look at: those stay in the second person's 100, where
 they count for our agreement, but they can't be grouped.
 """
 
 import csv
 import json
-import random
 from pathlib import Path
 
 from solutions import SEED
@@ -25,12 +25,11 @@ def load(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
 
 
-def choose(second, settled, needed=WITH_A_STEP_BEFORE, seed=SEED):
+def choose(second, settled, needed=WITH_A_STEP_BEFORE):
     """Return the steps to label. `settled` has every solution the finder found a first wrong step in."""
     chosen = list(second)
     taken = {row["key"] for row in second}
     others = [row for row in settled if row["key"] not in taken and row["wrong"] > 1]
-    random.Random(seed).shuffle(others)
     missing = needed - sum(row["wrong"] > 1 for row in second)
     return chosen + others[:missing]
 
