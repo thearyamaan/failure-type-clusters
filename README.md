@@ -81,12 +81,25 @@ The control worked better: a simple classifier tells an error step from the corr
 - My second labelling pass came minutes after the first, so its perfect self-agreement mostly shows memory. The third, the next morning, is the fairer test, but one night is still a short gap, and by then I had seen the LLM's labels for the four steps I changed.
 - It covers one domain (maths), one small model, and one way of summarising a step (the average over its tokens).
 
-## Next
+## Round two (in progress)
 
-- **Remove the topic.** Cluster within one kind of maths, or use the change in hidden state from the last correct step to the wrong one, so that the subject of the problem cancels out.
-- **Study a model's own mistakes.** Have the model write the solutions, use the lab's first-wrong-step methods to find where each one fails, and take the hidden states from the model that made the error. Then repeat with larger models.
-- **Get stronger labels.** Label more steps, add a second annotator, and leave days between passes.
-- **Name the clusters with an LLM agent,** and check whether its names describe the mistake or only the topic.
+The pilot left three doubts: the model was reading other models' mistakes, the topic got in the way, and 50 labels were too few. So in round two the model makes its own mistakes, on algebra only, and there will be about 300 labels. My guess is in [GUESS.md](GUESS.md), written before any of these steps was labelled or grouped.
+
+**Done so far: finding the first wrong step.** Qwen2.5-1.5B-Instruct tried 1,000 algebra problems 16 times each. For a failed solution, `wrong_step.py` does two things:
+
+1. **Compare.** The first step with a result that no correct solution to the same problem has is the suspect.
+2. **Restart.** The model starts again 16 times from just before the suspect, and 16 times from just after it. If it usually recovers from before (at least 8 of 16) and almost never from after (at most 1), that step is where it went wrong. If not, the search moves earlier or later.
+
+The first 250 solutions I tested gave a clear answer for 163. For the rest it says so instead of guessing.
+
+**Does it find the right step?** I chose the first wrong step in 50 solutions myself, before seeing any of its answers. The bar was 40 matches. It matched **45 of 50** (95% range 79% to 96%). A step picked at random would match about 14. In three of the five misses, I had picked an earlier slip that the model could still recover from, and in one I couldn't tell. `python check_finder.py` repeats the comparison.
+
+**Next:**
+
+- **Label the steps by hand,** with a second person labelling 100 of them separately.
+- **Remove the topic.** Group the steps by the change in hidden state from the step before, as well as by the step itself and by its text.
+- **Repeat with a larger model** reading the same steps.
+- **Name the groups with an LLM agent,** and check whether its names describe the mistake or only the topic.
 
 ## How to run
 
@@ -107,5 +120,10 @@ Run `01_extract.ipynb`, then label with `python label.py 1` (then `python label.
 | `02_cluster.ipynb` | Clustering, comparisons, figure; writes the results table |
 | `labels/hand_labels.csv` | The 50 hand-labelled steps, three passes |
 | `labels/reviewed_labels.csv` | The LLM's labels and my final labels |
+| `03_generate.ipynb`, `solutions.py` | Round two: the model solves the problems, and its answers are marked |
+| `04_first_wrong_step.ipynb`, `wrong_step.py` | Round two: finds the first wrong step |
+| `pick_step.py`, `labels/first_wrong_steps.csv` | The page I chose 50 first wrong steps on, and my choices |
+| `check_finder.py`, `data/finder_answers.csv` | The finder's answers, compared with mine |
+| `label_100.py`, `data/second_labeller.jsonl` | The page and the 100 steps for the second person |
 
 The hand labels are my own; I changed four of them after comparing with an LLM's labels (`labels/reviewed_labels.csv`).

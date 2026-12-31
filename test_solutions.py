@@ -16,7 +16,9 @@ def test_last_box():
     ("0.5", r"\frac{1}{2}"), (r"\dfrac12", r"\frac{1}{2}"), ("x=5", "5"), ("10000", "10,000"),
     (r"(-\infty, 3]", r"(-\infty,3]"), ("Even", r"\text{Even}"), (r"\$32", "32"), ("50", r"50\%"),
     (r"\sqrt{12}", r"2\sqrt{3}"), (r"\left(3,4\right)", "(3,4)"), ("-1, 3", "3,-1"),
-    ("(x+1)^2", "x^2+2x+1"), (r"5\text{ cm}", "5"),
+    ("(x+1)^2", "x^2+2x+1"), (r"5\text{ cm}", "5"), ("June 20", r"\text{June 20}"), (r"June \ 20", r"\text{June 20}"),
+    (r"\text{June 20th}", r"\text{June 20}"), (r"\frac{1}{5} + \frac{3i}{5}", r"\frac{1}{5} + \frac{3}{5}i"),
+    (r"z = \frac{i}{5}", r"\frac{i}{5}"), (r"4 \text{ and } -4", "-4, 4"),
 ])
 def test_same_answer_written_differently(answer, right):
     assert is_correct(answer, right)
@@ -25,6 +27,8 @@ def test_same_answer_written_differently(answer, right):
 @pytest.mark.parametrize("answer, right", [
     ("32", "22"), ("(4,3)", "(3,4)"), ("[3,4]", "(3,4)"), ("Odd", r"\text{Even}"), ("x-1", "x+1"),
     ("0.33", r"\frac13"), ("3", "3,-1"), ("5", "-5"), ("", "5"), (None, "5"),
+    (r"\pm\sqrt{3}", r"(-\sqrt{3}, \sqrt{3})"), (r"\text{June 19}", r"\text{June 20}"), ("20", r"\text{June 20}"),
+    (r"-\frac{i}{5}", r"\frac{i}{5}"), (r"\frac{3i}{5}", r"\frac{3}{5}"),
 ])
 def test_different_answers(answer, right):
     assert not is_correct(answer, right)

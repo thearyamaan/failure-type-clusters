@@ -3,3 +3,5 @@ data/*.npy
 .ipynb_checkpoints/
 __pycache__/
 .DS_Store
+data/solutions/
+Label 100 steps.html

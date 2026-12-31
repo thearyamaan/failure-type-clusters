@@ -1,6 +1,7 @@
 """Round two, step 1: the model solves algebra problems itself, and its answers are marked."""
 
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -36,20 +37,39 @@ def last_box(text):
     return None
 
 
+def plain(answer):
+    """Return an answer without spaces and \\text, so that June 20 matches \\text{June 20}."""
+    answer = re.sub(r"\\(?:text|mathrm|textbf)\{([^{}]*)\}", r"\1", answer)
+    answer = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", answer)
+    return re.sub(r"\\[ ,;!]|\s", "", answer).lower()
+
+
+def i_outside(answer):
+    """Write \\frac{3i}{5} as \\frac{3}{5}i, which is the only way the marking library reads it."""
+    answer = re.sub(r"\\frac\{(-?)i\}", r"\\frac{\g<1>1i}", answer)
+    return re.sub(r"\\frac\{(-?\d+)i\}\{(\d+)\}", r"\\frac{\1}{\2}i", answer)
+
+
 def is_correct(answer, right_answer):
     """Say whether two answers mean the same thing, so that 0.5 matches \\frac{1}{2}."""
     if not answer or not answer.strip():
         return False
-    if answer.strip() == right_answer.strip():
+    if plain(answer) == plain(right_answer):
         return True
-    return verify(parse(f"\\boxed{{{right_answer}}}"), parse(f"\\boxed{{{answer}}}"))
+    if "\\pm" in answer and right_answer.strip().startswith("("):
+        return False  # two numbers aren't the interval between them
+    return verify(parse(f"\\boxed{{{i_outside(right_answer)}}}"), parse(f"\\boxed{{{i_outside(answer)}}}"))
 
 
-def solve(model, tokenizer, problems, tries, max_new_tokens=MAX_NEW_TOKENS):
-    """Let the model try each problem `tries` times. Return one record for each try."""
+def write(model, tokenizer, problems, tries, so_far=None, max_new_tokens=MAX_NEW_TOKENS):
+    """Let the model write `tries` solutions to each problem. Returns (text, tokens, finished) for each.
+
+    `so_far` holds the start of a solution for each problem, for the model to carry on from.
+    """
     prompts = [tokenizer.apply_chat_template(
         [{"role": "system", "content": INSTRUCTION}, {"role": "user", "content": problem}],
-        tokenize=False, add_generation_prompt=True) for problem in problems["problem"]]
+        tokenize=False, add_generation_prompt=True) for problem in problems]
+    prompts = [prompt + start for prompt, start in zip(prompts, so_far or [""] * len(prompts))]
     # Padding goes on the left, so that every solution starts straight after its prompt.
     batch = tokenizer(prompts, return_tensors="pt", padding=True, padding_side="left").to(model.device)
     output = model.generate(
@@ -61,17 +81,20 @@ def solve(model, tokenizer, problems, tries, max_new_tokens=MAX_NEW_TOKENS):
         pad_token_id=tokenizer.pad_token_id)
     written = output[:, batch["input_ids"].shape[1]:].cpu()
     ends = {tokenizer.eos_token_id, tokenizer.pad_token_id}
-    records = []
-    for i, tokens in enumerate(written.tolist()):
+    results = []
+    for tokens in written.tolist():
         length = next((j for j, token in enumerate(tokens) if token in ends), len(tokens))
-        records.append({
-            "problem_id": problems["problem_id"].iloc[i // tries],
-            "try": i % tries,
-            "finished": length < len(tokens) or len(tokens) < max_new_tokens,  # False if it was cut off
-            "tokens": length,
-            "solution": tokenizer.decode(tokens[:length], skip_special_tokens=True),
-        })
-    return records
+        finished = length < len(tokens) or len(tokens) < max_new_tokens  # False if it was cut off
+        results.append((tokenizer.decode(tokens[:length], skip_special_tokens=True), length, finished))
+    return results
+
+
+def solve(model, tokenizer, problems, tries, max_new_tokens=MAX_NEW_TOKENS):
+    """Let the model try each problem `tries` times. Return one record for each try."""
+    written = write(model, tokenizer, problems["problem"], tries, max_new_tokens=max_new_tokens)
+    return [{"problem_id": problems["problem_id"].iloc[i // tries], "try": i % tries,
+             "finished": finished, "tokens": tokens, "solution": text}
+            for i, (text, tokens, finished) in enumerate(written)]
 
 
 def save_part(records, path):
