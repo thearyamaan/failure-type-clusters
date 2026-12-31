@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 data/solutions/
 Label 100 steps.html
+data/states/

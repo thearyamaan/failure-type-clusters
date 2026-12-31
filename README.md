@@ -94,10 +94,20 @@ The first 250 solutions I tested gave a clear answer for 163. For the rest it sa
 
 **Does it find the right step?** I chose the first wrong step in 50 solutions myself, before seeing any of its answers. The bar was 40 matches. It matched **45 of 50** (95% range 79% to 96%). A step picked at random would match about 14. In three of the five misses, I had picked an earlier slip that the model could still recover from, and in one I couldn't tell. `python check_finder.py` repeats the comparison.
 
+**Fixed before any step was labelled:**
+
+- **The steps.** The second person's 100 come first. Then I add settled solutions at random until 300 of the steps have a step before them. A mistake in the very first step has no change to look at, so it can't be grouped.
+- **Four ways to group.** A: the hidden state at the wrong step. B: the change from the step before. C: that change, minus the ordinary change. D: the text of the step.
+- **The ordinary change** is the average change at the same place in up to 8 correct solutions to the same problem. It has to be separate for each problem: taking one average away from every step moves them all by the same amount, and the groups don't change.
+- **Six groups** each time, because there are six kinds of mistake, and **layer 21**, because it scored highest in round one. Other layers and numbers of groups are only a check.
+- **The 95% range** comes from drawing whole problems again and again, because two mistakes on one problem aren't independent. Each grouping is also scored against the step's place in the solution, in case it only sorts early steps from late ones.
+
+`groups.py` refuses to run until every step has a label.
+
 **Next:**
 
 - **Label the steps by hand,** with a second person labelling 100 of them separately.
-- **Remove the topic.** Group the steps by the change in hidden state from the step before, as well as by the step itself and by its text.
+- **Score the four groupings** against the labels.
 - **Repeat with a larger model** reading the same steps.
 - **Name the groups with an LLM agent,** and check whether its names describe the mistake or only the topic.
 
@@ -125,5 +135,8 @@ Run `01_extract.ipynb`, then label with `python label.py 1` (then `python label.
 | `pick_step.py`, `labels/first_wrong_steps.csv` | The page I chose 50 first wrong steps on, and my choices |
 | `check_finder.py`, `data/finder_answers.csv` | The finder's answers, compared with mine |
 | `label_100.py`, `data/second_labeller.jsonl` | The page and the 100 steps for the second person |
+| `choose_steps.py`, `label_300.py` | Collects the steps to label, and the page I label them on |
+| `states.py` | Saves the hidden states at each mistake and the step before |
+| `groups.py` | Groups the mistakes four ways and scores each way |
 
 The hand labels are my own; I changed four of them after comparing with an LLM's labels (`labels/reviewed_labels.csv`).
