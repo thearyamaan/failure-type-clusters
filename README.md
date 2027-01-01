@@ -2,6 +2,8 @@
 
 A small pilot on first-wrong steps, hidden states and hand labels.
 
+**[Spot the mistake](https://thearyamaan.github.io/failure-type-clusters/)**: read ten wrong steps, choose what went wrong in each, and see how a model grouped them.
+
 ## Question
 
 When a language model's step-by-step maths solution goes wrong, do the first wrong steps fall into distinct groups inside a model's hidden states, and do those groups match the error types a person would name?
@@ -132,6 +134,8 @@ Run `01_extract.ipynb`, then label with `python label.py 1` (then `python label.
 | `02_cluster.ipynb` | Clustering, comparisons, figure; writes the results table |
 | `labels/hand_labels.csv` | The 50 hand-labelled steps, three passes |
 | `labels/reviewed_labels.csv` | The LLM's labels and my final labels |
+| `docs/index.html`, `make_page.py` | The Spot the mistake page, and the script that fills it in |
+| `labels/reasons.csv`, `labels/round1_groups.csv` | My reasons for the ten steps on the page, and the group the model put each one in |
 | `03_generate.ipynb`, `solutions.py` | Round two: the model solves the problems, and its answers are marked |
 | `04_first_wrong_step.ipynb`, `wrong_step.py` | Round two: finds the first wrong step |
 | `pick_step.py`, `labels/first_wrong_steps.csv` | The page I chose 50 first wrong steps on, and my choices |

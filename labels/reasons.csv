@@ -1,0 +1,11 @@
+step_id,step,my_label,why
+gsm8k-110-step4,Verna's change,calculation error,"$20 minus $13 is $7, not $6."
+gsm8k-63-step2,Alicia's skirt,misread the problem,"The skirt isn't what costs $8, so multiplying 1 skirt by $8 doesn't match the question."
+math-783-step0,A square root,wrong formula or concept,"It leaves out y = −6, since y² = 36 has both 6 and −6."
+gsm8k-24-step1,Gerald's week,unjustified assumption,Nothing in the problem says a workweek is 5 days.
+math-274-step2,Remainders,calculation error,"8 + 2 − 18 is −8, not +2."
+math-363-step2,The other integer,invalid logical step,48 ÷ 24 = 2 doesn't mean y ÷ 24 also has to be 2.
+gsm8k-78-step1,Mike's points,misread the problem,"The question already says Mike has 21 points after 3 rounds, so adding 3 to him is wrong."
+math-7-step2,Two circles,wrong formula or concept,"That tangency-and-radius equation isn't a real rule, and it even gives a negative distance."
+gsm8k-132-step1,The concert,wrong formula or concept,Subtracting 20% from 48 treats the overstated count like a discount instead of dividing by 1.2.
+math-26-step0,Eight books,invalid logical step,Grouping by subject into M-H-P only accounts for 3 books instead of the 8 needed on the shelf.
