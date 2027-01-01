@@ -90,7 +90,7 @@ The pilot left three doubts: the model was reading other models' mistakes, the t
 1. **Compare.** The first step with a result that no correct solution to the same problem has is the suspect.
 2. **Restart.** The model starts again 16 times from just before the suspect, and 16 times from just after it. If it usually recovers from before (at least 8 of 16) and almost never from after (at most 1), that step is where it went wrong. If not, the search moves earlier or later.
 
-I've tested 628 solutions: one from each of 498 problems, and a second one from 130 of them. They gave a clear answer for 400. For the rest it says so instead of guessing. Only 297 of the 400 have a step before the mistake, so I'm testing 20 more to reach 300.
+I've tested 648 solutions: one from each of 498 problems, and a second one from 150 of them. They gave a clear answer for 412. For the rest it says so instead of guessing. 308 of the 412 have a step before the mistake. I use the first 300 of those, plus 26 from the second person's 100 that have none.
 
 **Is the marking right?** I read 20 solutions, 10 marked right and 10 marked wrong, and decided on each one before seeing its mark. The marking agreed with me on all **20 of 20**.
 
