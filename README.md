@@ -92,6 +92,8 @@ The pilot left three doubts: the model was reading other models' mistakes, the t
 
 The 498 solutions I've tested, one from each problem, gave a clear answer for 336. For the rest it says so instead of guessing. Only 241 of the 336 have a step before the mistake, so I'm testing a second failed solution from some of the problems to reach 300.
 
+**Is the marking right?** I read 20 solutions, 10 marked right and 10 marked wrong, and decided on each one before seeing its mark. The marking agreed with me on all **20 of 20**.
+
 **Does it find the right step?** I chose the first wrong step in 50 solutions myself, before seeing any of its answers. The bar was 40 matches. It matched **45 of 50** (95% range 79% to 96%). A step picked at random would match about 14. In three of the five misses, I had picked an earlier slip that the model could still recover from, and in one I couldn't tell. `python check_finder.py` repeats the comparison.
 
 **Fixed before any step was labelled:**
