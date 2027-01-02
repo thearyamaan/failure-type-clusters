@@ -166,7 +166,7 @@ def main():
                 return self.reply(400, "unknown step or label", "text/plain")
             by_id[answer["step_id"]][column] = answer["label"]
             write_labels(rows)
-            # When each pass began and ended, so the README can report the real gap between them.
+            # When each pass began and ended, so ROUND_ONE.md can report the real gap between them.
             now = datetime.now().isoformat(timespec="seconds")
             times.setdefault(f"{column}_started", now)
             if all(r[column] for r in rows):

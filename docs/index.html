@@ -491,7 +491,7 @@ $("swap").onclick = () => {
 const {ways, gap, second, again, group, judge} = ROUND2;
 choose($("ways"), ways.map(way => [way.key, way.name, way.meaning]), key => {
   drawBars(); $("result").hidden = false;
-  return key === "A" ? "✓ Yes. I expected the change to score a little higher." : key === "D" ? "It was the wrong step itself." : "I expected that too, and we were both wrong. It was the wrong step itself.";
+  return key === "A" ? "✓ Yes. I expected the change to score a little higher." : key === "D" ? "It was the wrong step itself." : "I guessed that too, by a little, and we were both wrong. It was the wrong step itself.";
 });
 $("weak").textContent = `It’s still a weak match. The wrong step beats its own words by ${two(gap.difference)}, and the true gap is probably between ${two(gap.range[0])} and ${two(gap.range[1])}. So the numbers inside the model do say something about the kind of mistake, but not much. In a larger model reading the same steps, the wrong step came first again, though less surely.`;
 $("people").textContent = `People don’t always agree either. Ojesh Dwivedi labelled ${second.of} steps without seeing my answers, and we chose the same kind for ${second.same}. When I labelled ${again.of} again the next day, I agreed with myself on ${again.same}.`;

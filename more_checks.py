@@ -7,8 +7,10 @@ For each model, it prints the score of each of the four ways:
 2. counting only pairs of steps at the same place in their solutions
 3. from 20 other random starts, because the groups depend a little on where the program begins
 4. against the second person's labels instead of mine, on the steps we both labelled
+5. on steps 1 to 151 and on steps 152 to 326 separately, because most of the later labels were entered together
 
-It also prints what kinds of mistake are in each group made from the wrong step alone.
+It also prints how far the wrong step leads the text with the second person's labels, and what kinds of
+mistake are in each group made from the wrong step alone.
 """
 
 import json
@@ -17,11 +19,12 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 
-from groups import GROUPS, LAST_PLACE, four_ways, group, rand_index
+from groups import GROUPS, LAST_PLACE, four_ways, group, rand_index, ranges
 from label_300 import final_labels
 from states import STEPS, spaces_file
 
 MODELS = ("Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-3B-Instruct")
+FIRST_PART = 151  # steps 152 to 323 were entered together, as one list
 
 
 def score_pairs(labels, groups, counted):
@@ -34,11 +37,18 @@ def score_pairs(labels, groups, counted):
     return ((same_label & same_group).mean() - by_chance) / ((same_label.mean() + same_group.mean()) / 2 - by_chance)
 
 
+def lead(labels, one, other, problems):
+    """Return how far one way of grouping leads the other, and the 95% range from drawing whole problems."""
+    (low, high), = ranges(labels, {"one": one, "other": other}, problems)[1].values()
+    return rand_index(labels, one) - rand_index(labels, other), low, high
+
+
 def main():
     everything = [json.loads(line) for line in STEPS.read_text(encoding="utf-8").split("\n") if line]
     saved, rows = final_labels(everything), [row for row in everything if row["wrong"] > 1]
     labels = np.array([saved[row["key"]]["label"] for row in rows])
     problems = np.array([row["key"].split("/")[0] for row in rows])
+    early = np.array([number <= FIRST_PART for number, row in enumerate(everything, 1) if row["wrong"] > 1])
     place = np.minimum([row["wrong"] for row in rows], LAST_PLACE)
     texts = [row["steps"][row["wrong"] - 1] for row in rows]
     second = pd.read_csv(STEPS.parent.parent / "labels" / "second_labels.csv").set_index("key")["label"]
@@ -61,8 +71,12 @@ def main():
             "highest": {way: max(s) for way, s in starts.items()},
             f"second person, {both.sum()} steps": {way: rand_index(theirs[both], g[both]) for way, g in found.items()},
             "mine on those": {way: rand_index(labels[both], g[both]) for way, g in found.items()},
+            f"steps 1 to {FIRST_PART}": {way: rand_index(labels[early], g[early]) for way, g in found.items()},
+            f"steps {FIRST_PART + 1} to {len(everything)}": {way: rand_index(labels[~early], g[~early]) for way, g in found.items()},
         })
         print(f"\n{model}\n{table.round(2).to_string()}")
+        gap, low, high = lead(theirs[both], found["A"][both], found["D"][both], problems[both])
+        print(f"\nA minus D with the second person's labels: {round(gap, 2) + 0:.2f} ({low:.2f} to {high:.2f})")
         print("\nwhat is in the groups made from the wrong step alone\n" + pd.crosstab(pd.Series(found["A"], name="group"), pd.Series(labels, name="")).to_string())
 
 
