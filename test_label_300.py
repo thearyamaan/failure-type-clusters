@@ -1,12 +1,15 @@
 import json
+import socket
+import sys
 import threading
 import urllib.error
 import urllib.request
 
 import pytest
 
+import label_300
 from choose_steps import choose
-from label_300 import first_unfinished, load_labels, make_page, make_server, pick_again, save_label
+from label_300 import final_labels, first_unfinished, load_labels, make_page, make_server, pick_again, save_label
 
 
 def row(n, wrong=2):
@@ -79,3 +82,48 @@ def test_thirty_steps_come_back_only_after_all_are_labelled():
     del labels[rows[0]["key"]]
     with pytest.raises(SystemExit):
         pick_again(rows, labels)
+
+
+def test_redoing_the_last_sitting_starts_blank_and_keeps_the_first_answers(tmp_path, monkeypatch):
+    rows = [row(n) for n in range(326)]
+    steps, first, redo = tmp_path / "steps.jsonl", tmp_path / "first.csv", tmp_path / "redo.csv"
+    steps.write_text("\n".join(map(json.dumps, rows)))
+    first.write_text("key,label,labelled_at\n" + "".join(f"{step['key']},other,2027-01-01T18:00:00\n" for step in rows))
+    before, seen = first.read_text(), {}
+
+    class Stop:
+        def __init__(self, rows, path):
+            seen.update(rows=rows, path=path)
+
+        def serve_forever(self):
+            raise KeyboardInterrupt
+    for name, value in {"STEPS": steps, "LABELS": first, "REDO": redo, "make_server": Stop}.items():
+        monkeypatch.setattr(label_300, name, value)
+    monkeypatch.setattr(label_300.load_labels, "__defaults__", (first,))
+    monkeypatch.setattr(sys, "argv", ["label_300.py", "redo"])
+    label_300.main()
+    assert seen["rows"] == rows[300:] and seen["path"] == redo
+    assert first.read_text() == before
+
+
+def test_an_idle_connection_does_not_block_the_page(tmp_path):
+    server = make_server(ROWS, tmp_path / "labels.csv", port=0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with socket.create_connection(server.server_address):
+            page = urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/1", timeout=5)
+            assert page.status == 200
+    finally:
+        server.shutdown()
+
+
+def test_the_last_sittings_second_answers_replace_its_first_ones(tmp_path):
+    rows, first, redo = [row(n) for n in range(326)], tmp_path / "first.csv", tmp_path / "redo.csv"
+    first.write_text("key,label,labelled_at\n" + "".join(f"{step['key']},other,x\n" for step in rows))
+    redo.write_text("key,label,labelled_at\n" + "".join(f"{step['key']},calculation error,x\n" for step in rows[300:325]))
+    with pytest.raises(SystemExit, match="1 steps"):
+        final_labels(rows, first, redo)
+    with redo.open("a") as file:
+        file.write(f"{rows[325]['key']},calculation error,x\n")
+    labels = [line["label"] for line in final_labels(rows, first, redo).values()]
+    assert labels == ["other"] * 300 + ["calculation error"] * 26

@@ -123,11 +123,11 @@ def average(records):
 
 def main():
     from groups import SEED, four_ways, group
-    from label_300 import load_labels, stop_if_unfinished
+    from label_300 import final_labels
     from solutions import MODEL_NAME as STUDIED
     from states import STEPS, spaces_file
     everything = [json.loads(line) for line in STEPS.read_text(encoding="utf-8").split("\n") if line]
-    stop_if_unfinished(everything, load_labels())  # no groups are made before that
+    final_labels(everything)  # no groups are made before every label is in
     texts = [row["steps"][row["wrong"] - 1] for row in everything if row["wrong"] > 1]
     saved = json.loads(SAVED.read_text(encoding="utf-8")) if SAVED.exists() else {}
 

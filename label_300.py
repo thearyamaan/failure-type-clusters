@@ -3,8 +3,10 @@
     python label_300.py       opens the first sitting that isn't finished
     python label_300.py 3     opens the third sitting
     python label_300.py again    30 of the labelled steps once more, to see how often I agree with myself
+    python label_300.py redo     the last sitting from the start, because I agreed with myself on fewer than 24 of those 30
 
-Every answer is saved straight to labels/round2_labels.csv, so you can stop and carry on later.
+Every answer is saved straight to a file in labels/, so you can stop and carry on later. The repeats go in files
+of their own, and the page never shows the first answers.
 The page never loads the second person's labels or any groups.
 """
 
@@ -12,9 +14,10 @@ import csv
 import json
 import random
 import sys
+import threading
 import webbrowser
 from datetime import datetime
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from choose_steps import WITH_A_STEP_BEFORE
@@ -27,6 +30,7 @@ ROOT = Path(__file__).parent
 STEPS = ROOT / "data" / "first_wrong_steps.jsonl"
 LABELS = ROOT / "labels" / "round2_labels.csv"
 AGAIN = ROOT / "labels" / "round2_labels_again.csv"
+REDO = ROOT / "labels" / "round2_labels_redo.csv"
 IN_ONE_SITTING = 50
 
 
@@ -67,6 +71,16 @@ def stop_if_unfinished(rows, labels):
     left = sum(row["key"] not in labels for row in rows)
     if left:
         sys.exit(f"{left} of {len(rows)} steps still need a label.")
+
+
+def final_labels(rows, first=LABELS, redo=REDO):
+    """Return the labels to score against: my first ones, with the last sitting's second answers in place of its first."""
+    labels, again = load_labels(first), load_labels(redo)
+    stop_if_unfinished(rows, labels)
+    left = sum(row["key"] not in again for row in sittings(rows)[-1])
+    if left:
+        sys.exit(f"{left} steps of the last sitting still have to be redone.")
+    return {**labels, **again}
 
 
 def pick_again(rows, labels, count=30, seed=42):
@@ -164,6 +178,7 @@ def make_page(rows, number, labels):
 
 def make_server(rows, path=LABELS, port=PORT):
     keys = {row["key"] for row in rows}
+    one_at_a_time = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status, body, kind="text/plain"):
@@ -187,13 +202,15 @@ def make_server(rows, path=LABELS, port=PORT):
             answer = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if answer.get("key") not in keys or answer.get("label") not in DEFINITIONS:
                 return self.reply(400, "unknown step or label")
-            save_label(answer["key"], answer["label"], path)
+            with one_at_a_time:
+                save_label(answer["key"], answer["label"], path)
             self.reply(200, "saved")
 
         def log_message(self, *args):
             pass
 
-    return HTTPServer(("127.0.0.1", port), Handler)
+    # Browsers can hold a connection open without using it, which would block a server that takes one at a time.
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
 def main():
@@ -205,6 +222,10 @@ def main():
         done = [row["key"] for row in rows if row["key"] in labels]
         if len(done) == len(rows):
             sys.exit(f"You gave the same label to {sum(first[key]['label'] == labels[key]['label'] for key in done)} of {len(done)} steps.")
+    elif sys.argv[1:] == ["redo"]:
+        stop_if_unfinished(rows, labels)
+        rows, labels, path, sys.argv = parts[-1], load_labels(REDO), REDO, sys.argv[:1]
+        parts = sittings(rows)
     number = int(sys.argv[1]) if len(sys.argv) == 2 and sys.argv[1].isdigit() else first_unfinished(rows, labels)
     if len(sys.argv) > 2 or not 1 <= number <= len(parts):
         sys.exit(__doc__)

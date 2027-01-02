@@ -63,6 +63,17 @@ details .words{margin:7px 0 14px}
 .slip{background:#fff;border:1px solid #b9c8df;padding:6px 10px;margin-bottom:7px;font-size:17px;line-height:22px;box-shadow:0 1px 2px rgb(28 43 82/.08)}
 .slip.verna{border-color:var(--red);color:var(--red)}
 .remember{font-size:27px;line-height:35px;margin-top:28px;max-width:24em;text-wrap:balance}
+.bars{margin:28px 0 0;padding:0;list-style:none;max-width:700px}
+.bars li{display:grid;grid-template-columns:13em 1fr 8.6em;gap:0 14px;align-items:center;min-height:56px;line-height:22px}
+.track{position:relative;height:28px}
+.track::before{content:"";position:absolute;top:-14px;bottom:-14px;left:var(--zero);border-left:1px solid var(--pencil)}
+.bar{position:absolute;top:0;bottom:0;left:var(--zero);background:#a9bddb}
+.range{position:absolute;top:50%;height:0;border-top:2px solid var(--ink)}
+.range::before,.range::after{content:"";position:absolute;top:-7px;height:12px;border-left:2px solid var(--ink)}
+.range::after{right:0}
+.bars b{font-weight:600}
+.five{display:grid;gap:10px;margin-top:21px}
+.five .step{font-size:18px;line-height:1.5;margin:0 0 0 -16px;padding:8px 16px}
 footer{padding-top:112px;font-size:17px;line-height:28px}
 footer h2{font-size:21px;line-height:28px}
 footer p{max-width:40em;margin-top:14px}
@@ -70,7 +81,7 @@ footer p{max-width:40em;margin-top:14px}
 @media (max-width:640px){
   main{padding:0 16px 84px 34px} main::before{left:20px}
   section{padding-top:84px} .first{padding-top:28px} h2{font-size:28px;line-height:35px}
-  .choice span{display:block} .slips{grid-template-columns:1fr 1fr;gap:21px 10px}
+  .choice span{display:block} .bars li{grid-template-columns:1fr auto;padding:7px 0} .track{grid-column:1/-1;grid-row:2;margin:4px 0} .track::before{top:-4px;bottom:-4px} .slips{grid-template-columns:1fr 1fr;gap:21px 10px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .ring path{animation:none;stroke-dashoffset:0}}
 </style>
@@ -105,10 +116,36 @@ footer p{max-width:40em;margin-top:14px}
   </div>
 </section>
 
+<section aria-labelledby="q4">
+  <h2 id="q4">Does looking at the change help?</h2>
+  <p class="lead">Other models wrote most of those 600 steps, about every kind of maths. So next I had the small model make its own mistakes. It tried 1,000 algebra problems, 16 times each, and I named what went wrong in 300 of its steps.</p>
+  <p class="lead">Then a program sorted the 300 in four different ways. The idea was that taking away the step before would also take away the topic, and leave only the mistake. Which way do you think matched my labels best?</p>
+  <div id="ways"></div>
+  <div id="result" hidden>
+    <ul class="bars" id="bars"></ul>
+    <p class="lead soft gap">0 is chance and 1 is a perfect match. The dark lines show the 95% range. To fit a perfect match, this chart would have to be six times as wide.</p>
+    <p class="remember">The change didn’t help. The wrong step itself said more.</p>
+    <p class="lead" id="weak"></p>
+    <p class="lead" id="people"></p>
+  </div>
+</section>
+
+<section aria-labelledby="q5">
+  <h2 id="q5">What would you call this group?</h2>
+  <p class="lead">I also asked a language model to name each group. It read 10 of the steps in a group, then wrote a name. Here are five steps from one group. Which name fits them best?</p>
+  <div class="five" id="five"></div>
+  <div id="names"></div>
+  <div id="tested" hidden>
+    <p class="remember">The names sound right, but they don’t work.</p>
+    <p class="lead" id="judge"></p>
+  </div>
+</section>
+
 <footer>
   <h2>What this is and isn’t</h2>
-  <p>These are 10 of the 50 steps I labelled by hand. I chose them for being short, not at random, and I’m the only person who has labelled them so far. When I labelled them again the next morning, I gave the same label to 44 of the 50, and I changed 4 labels after comparing them with a language model’s. A bigger test, on mistakes the model makes itself, is in progress.</p>
-  <p>The <a href="https://github.com/thearyamaan/failure-type-clusters">code, labels and full results</a> are on GitHub. The steps come from <a href="https://huggingface.co/datasets/Qwen/ProcessBench">ProcessBench</a> (Apache 2.0), whose experts marked the first wrong step in each solution. The problems come from the GSM8K and MATH datasets.</p>
+  <p>The first ten are from 50 steps I labelled by hand. I chose them for being short, not at random, and I’m the only person who has labelled them. When I labelled the 50 again the next morning, I gave the same label to 44, and I changed 4 labels after comparing them with a language model’s.</p>
+  <p>The five steps at the end are a random pick of the short ones in their group. I chose that group because its name is the least like the others.</p>
+  <p>The <a href="https://github.com/thearyamaan/failure-type-clusters">code, labels and full results</a> are on GitHub. The first ten steps come from <a href="https://huggingface.co/datasets/Qwen/ProcessBench">ProcessBench</a> (Apache 2.0), whose experts marked the first wrong step in each solution. The problems come from the GSM8K and MATH datasets. Qwen2.5-1.5B-Instruct wrote the steps in the last two parts.</p>
   <p>Nothing you choose here is saved or sent.</p>
   <p><a href="https://aryamaanupadhyay.vercel.app">Aryamaan Upadhyay</a></p>
 </footer>
@@ -228,6 +265,107 @@ footer p{max-width:40em;margin-top:14px}
  }
 ]
 </script>
+<script id="round2" type="application/json">
+{
+ "ways": [
+  {
+   "key": "A",
+   "name": "The wrong step",
+   "meaning": "What is inside the model as it reads the step",
+   "score": 0.09699,
+   "range": [
+    0.062989,
+    0.136583
+   ]
+  },
+  {
+   "key": "B",
+   "name": "The change",
+   "meaning": "The same, minus the step before",
+   "score": 0.049395,
+   "range": [
+    0.013389,
+    0.092527
+   ]
+  },
+  {
+   "key": "C",
+   "name": "The unusual change",
+   "meaning": "That change, minus the usual one in correct solutions",
+   "score": 0.00573,
+   "range": [
+    -0.013747,
+    0.028009
+   ]
+  },
+  {
+   "key": "D",
+   "name": "The words",
+   "meaning": "The text of the step, with no model",
+   "score": 0.029703,
+   "range": [
+    0.005248,
+    0.059645
+   ]
+  }
+ ],
+ "gap": {
+  "difference": 0.067288,
+  "range": [
+   0.034965,
+   0.103888
+  ]
+ },
+ "second": {
+  "same": 80,
+  "of": 100
+ },
+ "again": {
+  "same": 23,
+  "of": 30
+ },
+ "group": {
+  "name": "Misinterpretation of problem conditions",
+  "names": [
+   "Algebraic simplification and manipulation errors",
+   "Arithmetic calculation errors in algebra steps",
+   "Math steps with logical or computational errors",
+   "Misinterpretation of problem conditions"
+  ],
+  "steps": [
+   {
+    "key": "algebra-0340/11",
+    "step": "Now, let \\( g(x) \\) be a polynomial of unknown degree \\( b \\). When we multiply \\( h(x) \\) by \\( g(x) \\), the degree of the resulting polynomial is the sum of the degrees of \\( h(x) \\) and \\( g(x) \\). Hence, the degree of \\( h(x) \\cdot g(x) \\) is:\n\\[\n5 + b\n\\]",
+    "label": "misread the problem"
+   },
+   {
+    "key": "algebra-0913/1",
+    "step": "First, let's express the division problem in a more familiar form. Given \\(144 / \\Delta = 1\\Delta\\), we can rewrite it as:\n\\[144 = 10 \\cdot \\Delta + \\Delta = 11\\Delta.\\]",
+    "label": "misread the problem"
+   },
+   {
+    "key": "algebra-0471/4",
+    "step": "1. Relationship between Cookies and Brownies:\n   - Six cookies cost the same as 2 brownies.\n   - Therefore, the price of one cookie is:\n     \\[\n     \\text{Price of one cookie} = \\frac{6 \\text{ cookies}}{2 \\text{ brownies}} = 3 \\text{ brownies}\n     \\]",
+    "label": "wrong formula or concept"
+   },
+   {
+    "key": "algebra-1022/9",
+    "step": "we can take the logarithm base 10 of both sides of each equation to express \\(a\\), \\(b\\), \\(c\\), and \\(d\\) in terms of logarithms:\n\n\\[\na = \\log_{10} 5, \\quad b = \\log_{10} 6, \\quad c = \\log_{10} 7, \\quad d = \\log_{10} 8\n\\]",
+    "label": "wrong formula or concept"
+   },
+   {
+    "key": "algebra-0779/6",
+    "step": "Step 3: Find \\( f^{-1}(8) \\).\n\\[ f^{-1}(8) = 8 \\] because \\( f(x) = x^3 \\) and \\( f^{-1}(x) = \\sqrt[3]{x} \\).",
+    "label": "calculation error"
+   }
+  ]
+ },
+ "judge": {
+  "real": 0.521739,
+  "random": 0.51087
+ }
+}
+</script>
 <script>
 "use strict";
 const STEPS = JSON.parse(document.getElementById("steps").textContent), $ = id => document.getElementById(id);
@@ -240,6 +378,7 @@ const KINDS = {
 };
 const PILES = ["word problems", "algebra", "counting and whole numbers", "geometry"];
 const AGREED_WITH_MYSELF = 44;
+const ROUND2 = JSON.parse($("round2").textContent), two = x => x.toFixed(2).replace("-", "−"), percent = x => Math.round(x * 100) + "%";
 const mine = [];  // the visitor's ten choices
 let at = 0, sorted = "";
 const title = s => s[0].toUpperCase() + s.slice(1);
@@ -265,20 +404,24 @@ function circle(button) {  // a loose pencil ring around the choice, never quite
   path.setAttribute("d", `M ${w * .16} ${tall * .2} C ${w * .4} ${-tall * .04}, ${w * 1.02} ${-tall * .02}, ${w * .99} ${tall * .5} S ${w * .5} ${tall * 1.04}, ${w * .2} ${tall * .93} S ${-w * .03} ${tall * .3}, ${w * .3} ${tall * .1}`);
   box.append(path); button.append(box);
 }
-function ask(place, i, next) {
-  const step = STEPS[i], list = add(place, "ul", "", "choices"), buttons = [];
-  for (const [kind, meaning] of Object.entries(KINDS)) {
+function choose(place, options, answer) {  // options: [value, words, meaning]. answer(value) returns what the red pen says
+  const list = add(place, "ul", "", "choices"), buttons = [];
+  for (const [value, words, meaning] of options) {
     const b = add(add(list, "li"), "button", "", "choice");
-    b.type = "button"; add(b, "b", title(kind)); add(b, "span", meaning); buttons.push(b);
+    b.type = "button"; add(b, "b", words); if (meaning) add(b, "span", meaning); buttons.push(b);
     b.onclick = () => {
-      mine[i] = kind;
       buttons.forEach(x => x.disabled = true); b.setAttribute("aria-pressed", "true"); circle(b);
-      const same = kind === step.label, said = add(place, "p", "", "marking");
-      said.setAttribute("role", "status");
-      said.textContent = (same ? "✓ I said the same. " : `I said ${step.label}. `) + (step.why || "[My reason goes here]");
-      maths(said); score(); next(place);
+      const said = add(place, "p", "", "marking");
+      said.setAttribute("role", "status"); said.textContent = answer(value); maths(said);
     };
   }
+}
+function ask(place, i, next) {
+  const step = STEPS[i];
+  choose(place, Object.entries(KINDS).map(([kind, meaning]) => [kind, title(kind), meaning]), kind => {
+    mine[i] = kind; score(); setTimeout(next, 0, place);
+    return (kind === step.label ? "✓ I said the same. " : `I said ${step.label}. `) + (step.why || "[My reason goes here]");
+  });
 }
 function score() {
   $("tally").replaceChildren();
@@ -325,6 +468,16 @@ function layOut(by) {  // move the slips from where they are to their new piles
     if (from) e.animate([{transform: `translate(${from.left - to.left}px,${from.top - to.top}px)`}, {transform: "none"}], {duration: 700, delay: i * 45, easing: "cubic-bezier(.3,.7,.2,1)", fill: "backwards"});
   });
 }
+function drawBars() {
+  const low = -.02, high = .15, at = x => (x - low) / (high - low) * 100;
+  for (const {name, score, range} of ROUND2.ways) {
+    const row = add($("bars"), "li"); add(row, "span", name);
+    const track = add(row, "span", "", "track"); track.style.setProperty("--zero", at(0) + "%"); track.setAttribute("aria-hidden", "true");
+    add(track, "span", "", "bar").style.width = at(score) - at(0) + "%";
+    const line = add(track, "span", "", "range"); line.style.left = at(range[0]) + "%"; line.style.width = at(range[1]) - at(range[0]) + "%";
+    const value = add(row, "span"); add(value, "b", two(score)); value.append(` (${two(range[0])} to ${two(range[1])})`);
+  }
+}
 maths($("verna"));
 ask($("one"), 0, place => { const more = add(place, "button", "Nine more", "go"); more.onclick = () => { $("q2").scrollIntoView(); }; if (at === 0) at = 1; score(); });
 show(1);
@@ -335,6 +488,19 @@ $("swap").onclick = () => {
   sorted = sorted === "group" ? "label" : "group"; layOut(sorted);
   $("swap").textContent = sorted === "group" ? "Sort them by my labels instead" : "Back to the model’s groups";
 };
+const {ways, gap, second, again, group, judge} = ROUND2;
+choose($("ways"), ways.map(way => [way.key, way.name, way.meaning]), key => {
+  drawBars(); $("result").hidden = false;
+  return key === "A" ? "✓ Yes. I expected the change to score a little higher." : key === "D" ? "It was the wrong step itself." : "I expected that too, and we were both wrong. It was the wrong step itself.";
+});
+$("weak").textContent = `It’s still a weak match. The wrong step beats its own words by ${two(gap.difference)}, and the true gap is probably between ${two(gap.range[0])} and ${two(gap.range[1])}. So the numbers inside the model do say something about the kind of mistake, but not much. In a larger model reading the same steps, the wrong step came first again, though less surely.`;
+$("people").textContent = `People don’t always agree either. Ojesh Dwivedi labelled ${second.of} steps without seeing my answers, and we chose the same kind for ${second.same}. When I labelled ${again.of} again the next day, I agreed with myself on ${again.same}.`;
+group.steps.forEach(step => maths(add($("five"), "div", step.step, "step words")));
+choose($("names"), group.names.map(name => [name, name]), name => {
+  $("tested").hidden = false;
+  return (name === group.name ? "✓ That’s the name it gave. " : `It said “${group.name}”. `) + `My own labels for these five: ${group.steps.map(step => step.label).join(", ")}.`;
+});
+$("judge").textContent = `I tested them. The language model got a name and 10 new steps, and had to say which 5 belonged to that group. It got ${percent(judge.real)} right. With groups I made at random it got ${percent(judge.random)}, and guessing gets 50%.`;
 </script>
 </body>
 </html>

@@ -91,15 +91,15 @@ def by_chance(labels, groups, times=1000, seed=SEED):
 
 
 def main(name=None):
-    from label_300 import load_labels, stop_if_unfinished
+    from label_300 import final_labels, load_labels
     from solutions import MODEL_NAME
     from states import STEPS, spaces_file
     name = name or MODEL_NAME
     everything = [json.loads(line) for line in STEPS.read_text(encoding="utf-8").split("\n") if line]
-    saved = load_labels()
-    stop_if_unfinished(everything, saved)  # no groups are made before that
+    saved, first = final_labels(everything), load_labels()  # no groups are made before every label is in
     rows = [row for row in everything if row["wrong"] > 1]
     labels = np.array([saved[row["key"]]["label"] for row in rows])
+    first = np.array([first[row["key"]]["label"] for row in rows])
     texts = [row["steps"][row["wrong"] - 1] for row in rows]
     problems = [row["key"].split("/")[0] for row in rows]
     place = np.minimum([row["wrong"] for row in rows], LAST_PLACE)
@@ -108,7 +108,7 @@ def main(name=None):
 
     grouped = {way: group(vectors) for way, vectors in four_ways(spaces, texts).items()}
     scores, gaps = ranges(labels, grouped, problems)
-    result = {"model": name, "steps": len(rows), "ways": {}, "differences": {}, "other layers": {}, "other numbers of groups": {}}
+    result = {"model": name, "steps": len(rows), "ways": {}, "differences": {}, "before the redo": {}, "other layers": {}, "other numbers of groups": {}}
     print(f"{len(rows)} steps, {name}\n\nway  score  95% range       shuffled labels: average, 95% under   match with the step's place")
     for way, groups in grouped.items():
         average, high = by_chance(labels, groups)
@@ -121,6 +121,8 @@ def main(name=None):
         gap = result["ways"][one]["score"] - result["ways"][other]["score"]
         result["differences"][f"{one} - {other}"] = {"difference": gap, "range": [low, high]}
         print(f"{one} - {other}: {gap:5.2f} ({low:.2f} to {high:.2f}) {'a real difference' if low > 0 or high < 0 else 'no clear difference'}")
+    result["before the redo"] = {way: rand_index(first, groups) for way, groups in grouped.items()}
+    print("\nwith my first answers in the last sitting, as a check\n  " + "  ".join(f"{way} {score:.2f}" for way, score in result["before the redo"].items()))
     for layer in range(spaces["A"].shape[1]):
         result["other layers"][layer] = {way: rand_index(labels, group(vectors)) for way, vectors in four_ways(spaces, texts, layer).items()}
     for count in range(3, 9):

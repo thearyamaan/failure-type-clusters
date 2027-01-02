@@ -1,0 +1,516 @@
+{
+ "A/0": {
+  "size": 51,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "Check if the step contains a basic arithmetic, exponentiation, fraction simplification, or logarithm evaluation mistake despite following a logical setup.",
+  "right": [
+   0.6,
+   0.6,
+   0.6,
+   0.8
+  ]
+ },
+ "A/1": {
+  "size": 77,
+  "name": "Algebraic calculation or arithmetic errors",
+  "description": "Check if the step contains a basic arithmetic, algebraic simplification, or substitution mistake leading to an incorrect intermediate result.",
+  "right": [
+   0.4,
+   0.6,
+   0.6,
+   0.4
+  ]
+ },
+ "A/2": {
+  "size": 63,
+  "name": "Math steps with logical or computational errors",
+  "description": "Each step contains a mathematical conclusion that contradicts the work shown or misinterprets the derived values.",
+  "right": [
+   0.6,
+   0.4,
+   0.4,
+   0.4
+  ]
+ },
+ "A/3": {
+  "size": 45,
+  "name": "Misinterpretation of problem conditions",
+  "description": "A step belongs to this group if it contains an error stemming from misinterpreting a given value, formula, or relationship from the problem statement.",
+  "right": [
+   0.6,
+   0.4,
+   1.0,
+   0.6
+  ]
+ },
+ "A/4": {
+  "size": 44,
+  "name": "Arithmetic calculation errors in algebra steps",
+  "description": "Each step contains a simple arithmetic mistake in addition, subtraction, multiplication, division, or absolute value simplification.",
+  "right": [
+   0.8,
+   0.4,
+   0.6,
+   0.6
+  ]
+ },
+ "A/5": {
+  "size": 20,
+  "name": "Algebraic simplification and manipulation errors",
+  "description": "This step belongs to the group if it describes an algebraic simplification, combining like terms, or isolation process that contains an arithmetic or structural mistake.",
+  "right": [
+   0.8,
+   0.4,
+   0.4,
+   0.6
+  ]
+ },
+ "A, at random/0": {
+  "size": 51,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "A step belongs to this group if it contains a basic arithmetic, factoring, substitution, or property-application mistake made during the process of solving an algebra problem.",
+  "right": [
+   0.6,
+   0.8,
+   0.4,
+   0.4
+  ]
+ },
+ "A, at random/1": {
+  "size": 77,
+  "name": "Algebra steps with calculation or simplification errors",
+  "description": "Check if the step contains a basic arithmetic, algebraic expansion, or evaluation mistake that leads to an incorrect mathematical conclusion.",
+  "right": [
+   0.6,
+   0.8,
+   0.4,
+   0.8
+  ]
+ },
+ "A, at random/2": {
+  "size": 63,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "Check whether the step contains a basic computational, arithmetic, or algebraic simplification mistake where a derived equation or value contradicts standard mathematical rules.",
+  "right": [
+   0.4,
+   0.4,
+   0.2,
+   0.4
+  ]
+ },
+ "A, at random/3": {
+  "size": 45,
+  "name": "Conceptual definition and arithmetic errors",
+  "description": "These steps contain fundamental misunderstandings of basic mathematical definitions, properties, or arithmetic operations.",
+  "right": [
+   0.6,
+   0.2,
+   0.6,
+   0.4
+  ]
+ },
+ "A, at random/4": {
+  "size": 44,
+  "name": "Algebra steps containing computational errors",
+  "description": "This step belongs to the group if it is a specific mathematical derivation or conclusion within an algebra problem that contains a logical or arithmetic mistake.",
+  "right": [
+   0.8,
+   0.6,
+   0.6,
+   0.4
+  ]
+ },
+ "A, at random/5": {
+  "size": 20,
+  "name": "Arithmetic or algebraic calculation errors",
+  "description": "This step contains a simple mathematical or logical mistake in arithmetic, signs, fraction combination, or basic property application.",
+  "right": [
+   0.2,
+   0.6,
+   0.4,
+   0.6
+  ]
+ },
+ "B/0": {
+  "size": 16,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "Check if the step contains a basic arithmetic, algebraic expansion, or substitution mistake in an otherwise valid sequence of problem-solving steps.",
+  "right": [
+   0.4,
+   0.6,
+   0.8,
+   0.4
+  ]
+ },
+ "B/1": {
+  "size": 70,
+  "name": "Algebra steps with logical or arithmetic errors",
+  "description": "This group contains steps from algebra solutions that contain a mistake in arithmetic, interpretation, or logical deduction.",
+  "right": [
+   0.4,
+   0.4,
+   0.4,
+   0.4
+  ]
+ },
+ "B/2": {
+  "size": 74,
+  "name": "Algebra calculation errors",
+  "description": "Each step contains a mathematical or arithmetic mistake made during the solution of an algebra problem.",
+  "right": [
+   0.6,
+   0.6,
+   0.8,
+   0.4
+  ]
+ },
+ "B/3": {
+  "size": 54,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "Each step contains a minor arithmetic error, incorrect algebraic manipulation, or a factual misunderstanding during problem solving.",
+  "right": [
+   0.4,
+   0.6,
+   0.6,
+   0.8
+  ]
+ },
+ "B/4": {
+  "size": 70,
+  "name": "Algebra steps with calculation or conceptual errors",
+  "description": "A step belongs to this group if it contains a clear mathematical error, logical flaw, or incorrect substitution made during the process of solving an algebra problem.",
+  "right": [
+   0.6,
+   0.4,
+   0.4,
+   0.6
+  ]
+ },
+ "B/5": {
+  "size": 16,
+  "name": "Errors in combining like terms",
+  "description": "A step belongs to this group if it contains a mathematical mistake specifically made during the process of combining like terms or adding coefficients in an algebraic expression.",
+  "right": [
+   0.6,
+   0.6,
+   0.8,
+   0.2
+  ]
+ },
+ "B, at random/0": {
+  "size": 16,
+  "name": "Algebra steps with calculation errors",
+  "description": "Each step contains a distinct algebraic, arithmetic, or logical computation mistake that leads to an incorrect intermediate or final result.",
+  "right": [
+   0.4,
+   0.4,
+   0.6,
+   0.4
+  ]
+ },
+ "B, at random/1": {
+  "size": 70,
+  "name": "Algebra steps containing logical or arithmetic errors",
+  "description": "Each step contains a mathematical mistake, such as an incorrect arithmetic calculation, a misapplied exponent rule, a flawed substitution, or a wrong conceptual deduction.",
+  "right": [
+   0.6,
+   0.8,
+   0.6,
+   0.6
+  ]
+ },
+ "B, at random/2": {
+  "size": 74,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "A new step belongs to this group if it contains a computational mistake, incorrect simplification, or arithmetic error during the intermediate or final evaluation of an algebra problem.",
+  "right": [
+   0.4,
+   0.4,
+   1.0,
+   0.4
+  ]
+ },
+ "B, at random/3": {
+  "size": 54,
+  "name": "Algebra steps containing calculation or logic errors",
+  "description": "A step belongs to this group if it contains a clear mathematical error, misinterpretation, or incorrect logical deduction within an algebraic problem-solving process.",
+  "right": [
+   0.6,
+   0.6,
+   0.4,
+   0.6
+  ]
+ },
+ "B, at random/4": {
+  "size": 70,
+  "name": "Algebra steps with calculation or logic errors",
+  "description": "This step contains a mathematical, arithmetic, or logical error in an algebra problem solution.",
+  "right": [
+   0.6,
+   0.4,
+   0.6,
+   0.8
+  ]
+ },
+ "B, at random/5": {
+  "size": 16,
+  "name": "Logical and arithmetic reasoning errors",
+  "description": "This step belongs to the group if it contains a flawed logical deduction or an arithmetic calculation error despite following a structured solution process.",
+  "right": [
+   0.6,
+   0.4,
+   0.4,
+   1.0
+  ]
+ },
+ "C/0": {
+  "size": 55,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "This step contains a basic arithmetic, algebraic manipulation, or substitution mistake that leads to an incorrect intermediate or final result.",
+  "right": [
+   0.2,
+   0.6,
+   0.4,
+   0.4
+  ]
+ },
+ "C/1": {
+  "size": 86,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "Check if the provided step contains a mathematically incorrect computation, faulty simplification, or wrong substitution during the resolution of an algebra problem.",
+  "right": [
+   0.6,
+   0.6,
+   0.4,
+   0.4
+  ]
+ },
+ "C/2": {
+  "size": 25,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "Check if the step contains a basic arithmetic, multiplication, addition, or fraction simplification error where the stated result does not follow from the preceding numbers.",
+  "right": [
+   0.6,
+   0.6,
+   0.2,
+   0.6
+  ]
+ },
+ "C/3": {
+  "size": 20,
+  "name": "Logical conclusion errors in algebra steps",
+  "description": "A step belongs to this group if it contains a flawed logical deduction, misinterpretation of a condition, or arithmetic/rounding error in the final conclusion of an algebra problem.",
+  "right": [
+   0.2,
+   0.4,
+   0.2,
+   0.4
+  ]
+ },
+ "C/4": {
+  "size": 61,
+  "name": "Algebra steps with calculation errors",
+  "description": "A step belongs to this group if it contains a logical flaw or an arithmetic computation error in an algebraic derivation.",
+  "right": [
+   0.4,
+   0.6,
+   0.2,
+   0.4
+  ]
+ },
+ "C/5": {
+  "size": 53,
+  "name": "Algebra steps with flawed reasoning or calculations",
+  "description": "A step belongs to this group if it contains a clear mathematical, logical, or arithmetic error while attempting to solve an algebra problem.",
+  "right": [
+   0.6,
+   0.6,
+   0.8,
+   0.6
+  ]
+ },
+ "C, at random/0": {
+  "size": 55,
+  "name": "Algebra steps containing calculation or logic errors",
+  "description": "Check if the mathematical step contains an incorrect evaluation, false algebraic property application, or missed valid cases.",
+  "right": [
+   0.4,
+   0.4,
+   0.6,
+   0.2
+  ]
+ },
+ "C, at random/1": {
+  "size": 86,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "Check if the step contains a basic arithmetic, algebraic simplification, or substitution mistake in an algebra problem solution.",
+  "right": [
+   0.4,
+   0.6,
+   0.4,
+   0.6
+  ]
+ },
+ "C, at random/2": {
+  "size": 25,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "A new step belongs to this group if it contains a computational, expansion, simplification, or logical error in an algebraic or arithmetic procedure.",
+  "right": [
+   0.4,
+   0.8,
+   0.6,
+   0.6
+  ]
+ },
+ "C, at random/3": {
+  "size": 20,
+  "name": "Sign and Value Evaluation Errors",
+  "description": "This step belongs to the group if it contains a logical error in determining the sign of an expression, the ceiling or floor of a number, the simplification of exponents or logarithms, or the substitution of variables in functions.",
+  "right": [
+   0.4,
+   0.6,
+   0.6,
+   0.4
+  ]
+ },
+ "C, at random/4": {
+  "size": 61,
+  "name": "Algebra steps with calculation and algebraic errors",
+  "description": "Check if a mathematical step contains a computational mistake, algebraic manipulation error, or incorrect evaluation in its derivation.",
+  "right": [
+   0.4,
+   0.6,
+   0.6,
+   0.4
+  ]
+ },
+ "C, at random/5": {
+  "size": 53,
+  "name": "Arithmetic and logical calculation errors in final conclusions",
+  "description": "A step belongs to this group if it contains a definitive numerical or logical conclusion derived from a minor calculation, rounding, or arithmetic mistake.",
+  "right": [
+   0.6,
+   0.4,
+   0.6,
+   0.4
+  ]
+ },
+ "D/0": {
+  "size": 68,
+  "name": "Arithmetic and algebraic calculation errors",
+  "description": "A step belongs to this group if it contains a basic arithmetic, sign, or algebraic expansion error where the stated result does not logically or mathematically follow from the previous line.",
+  "right": [
+   0.4,
+   0.4,
+   0.4,
+   0.8
+  ]
+ },
+ "D/1": {
+  "size": 43,
+  "name": "Algebra steps containing arithmetic errors",
+  "description": "A step belongs to this group if it contains a basic arithmetic, sign, or exponentiation mistake within a correct algebraic method.",
+  "right": [
+   0.6,
+   0.2,
+   0.8,
+   0.4
+  ]
+ },
+ "D/2": {
+  "size": 57,
+  "name": "Algebra steps with logical errors",
+  "description": "This step contains a mathematical mistake, flawed reasoning, or incorrect conclusion based on the problem context.",
+  "right": [
+   0.8,
+   0.6,
+   0.6,
+   0.4
+  ]
+ },
+ "D/3": {
+  "size": 53,
+  "name": "Algebra calculation errors",
+  "description": "This step contains a basic arithmetic or algebraic evaluation mistake despite following the correct method.",
+  "right": [
+   0.4,
+   0.4,
+   0.4,
+   0.8
+  ]
+ },
+ "D/4": {
+  "size": 69,
+  "name": "Algebraic calculation and substitution errors",
+  "description": "Check if the step contains a basic arithmetic, substitution, sign distribution, or exponentiation error during an algebraic derivation.",
+  "right": [
+   0.6,
+   0.4,
+   0.8,
+   0.4
+  ]
+ },
+ "D/5": {
+  "size": 10,
+  "name": null
+ },
+ "D, at random/0": {
+  "size": 68,
+  "name": "Arithmetic and evaluation calculation errors",
+  "description": "A step belongs to this group if it contains a computational, substitution, or arithmetic evaluation mistake leading to an incorrect result.",
+  "right": [
+   0.4,
+   0.8,
+   0.4,
+   0.4
+  ]
+ },
+ "D, at random/1": {
+  "size": 43,
+  "name": "Algebra steps containing logical or computational errors",
+  "description": "A new step belongs to this group if it contains a clear mathematical error, incorrect calculation, or faulty logic in solving an algebra problem.",
+  "right": [
+   0.4,
+   0.4,
+   0.6,
+   0.4
+  ]
+ },
+ "D, at random/2": {
+  "size": 57,
+  "name": "Algebra steps containing logical or computational errors",
+  "description": "A step belongs to this group if it contains a clear mathematical error, incorrect simplification, or flawed logical deduction within an algebra problem solution.",
+  "right": [
+   0.6,
+   0.8,
+   0.4,
+   0.2
+  ]
+ },
+ "D, at random/3": {
+  "size": 53,
+  "name": "Algebra steps containing logical or computational errors",
+  "description": "This step contains a mathematical mistake, flawed assumption, or incorrect substitution in an algebraic problem-solving process.",
+  "right": [
+   0.4,
+   0.6,
+   0.6,
+   0.6
+  ]
+ },
+ "D, at random/4": {
+  "size": 69,
+  "name": "Algebra steps containing logical or arithmetic errors",
+  "description": "A step belongs to this group if it contains a clear mathematical calculation error, incorrect substitution, or faulty logical deduction during the solution of an algebra problem.",
+  "right": [
+   0.2,
+   0.0,
+   0.6,
+   0.4
+  ]
+ },
+ "D, at random/5": {
+  "size": 10,
+  "name": null
+ }
+}
