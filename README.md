@@ -4,6 +4,8 @@ When a language model gets a maths problem wrong, do the numbers inside it show 
 
 **[Spot the mistake](https://thearyamaan.github.io/failure-type-clusters/)**: read ten wrong steps, choose what went wrong in each, and see how a model grouped them.
 
+**[The paper](paper.pdf)**: round two in four pages.
+
 ![How well each of the four ways of sorting matches my labels, for both models, with 95% ranges](figures/four_ways.png)
 
 | Sorted by | Qwen2.5-1.5B, which made the mistakes | Qwen2.5-3B, reading the same steps |
@@ -21,7 +23,7 @@ The score is the adjusted Rand index, with its 95% range. A beats D by 0.07 (0.0
 
 ### Finding the first wrong step
 
-The model tried 1,000 algebra problems from the MATH dataset, 16 times each. For a failed solution, `wrong_step.py` does two things:
+The model tried 1,000 algebra problems from the MATH dataset, 16 times each, and was right in 69% of the tries. For a failed solution, `wrong_step.py` does two things:
 
 1. **Compare.** The first step with a result that no correct solution to the same problem has is the suspect.
 2. **Restart.** The model starts again 16 times from just before the suspect, and 16 times from just after it. If it usually recovers from before (at least 8 of 16) and almost never from after (at most 1), that step is where it went wrong. If not, the search moves earlier or later.
@@ -34,7 +36,7 @@ It gave a clear answer for 412 of the 648 solutions I tested. I use 300 that hav
 ### Labels
 
 - **Mine.** I named the mistake in 326 steps, using the [six kinds](#the-six-kinds) from round one, before any groups were made. Of the 300 that are grouped, 151 are calculation errors, 46 wrong formulas, 45 invalid logical steps, 39 misreadings, 6 unjustified assumptions and 13 something else. The other 26 have no step before the mistake, so there is no change to look at.
-- **A second person.** Ojesh Dwivedi labelled 100 steps without seeing my answers. We gave the same label to **80 of 100** (Cohen's kappa 0.72, range 0.61 to 0.83).
+- **A second person.** Ojesh Dwivedi labelled 100 steps without seeing my answers. We gave the same label to **80 of 100** (Cohen's kappa 0.72, range 0.61 to 0.83). Scored like the groups, our labels match at 0.59 (0.43 to 0.74).
 - **Myself again.** The next day I labelled 30 of the steps again and gave the same label to **23 of 30** (kappa 0.63). I wanted at least 24, so I redid my last sitting, and 25 of its 26 labels stayed the same. The scores use the redone labels. With my first ones they're almost identical.
 - **Times.** I worked the answers out first and entered them afterwards, so the times in the label files show when they were entered. Steps 152 to 323 went in together, as one list. The last 56 of those took me under ten minutes.
 
@@ -59,7 +61,7 @@ I thought of these checks after seeing the results. `python more_checks.py` repe
 
 - **The place in the solution.** Counting only pairs of steps at the same place, A still leads: 0.08 and 0.06 in the two models, against 0.04 for the text.
 - **Two mistakes on one problem.** Leaving those pairs out changes nothing.
-- **Luck in the starting point.** Over 20 other random starts, A averages 0.10 in the smaller model (0.07 to 0.15) and 0.09 in the larger one (0.02 to 0.14). The text averages 0.04.
+- **Luck in the starting point.** Over 20 other random starts, A averages 0.10 in the smaller model (0.07 to 0.15) and 0.09 in the larger one (0.02 to 0.14). The text averages 0.04. B averages only 0.02 in the smaller model (0.00 to 0.05), so its 0.05 was a little lucky.
 - **My labels.** Against Ojesh's labels, on the 74 grouped steps that he labelled, A scores 0.06 in the smaller model and 0.01 in the larger one. The text scores 0.01.
 
 So the lead over the text looks fairly solid in the smaller model and shaky in the larger one.
@@ -174,6 +176,7 @@ pip install -r requirements.txt jupyter
 python groups.py                              # the smaller model
 python groups.py Qwen/Qwen2.5-3B-Instruct     # the larger one
 python more_checks.py
+python count_tries.py
 python check_labels.py labels/second_answers.txt
 python check_finder.py
 pytest
@@ -185,8 +188,10 @@ Making the solutions, finding the wrong steps and saving the hidden states takes
 
 | File | What it is |
 |---|---|
+| `paper.pdf` | The four-page paper |
 | `GUESS.md` | My guess for round two, written before the test |
 | `03_generate.ipynb`, `solutions.py` | The model solves the problems, and its answers are marked |
+| `count_tries.py`, `data/tries.csv` | How each of the 16,000 tries ended |
 | `04_first_wrong_step.ipynb`, `wrong_step.py` | Finds the first wrong step |
 | `pick_step.py`, `labels/first_wrong_steps.csv` | The page I chose 50 first wrong steps on, and my choices |
 | `check_finder.py`, `data/finder_answers.csv` | The finder's answers, compared with mine |
