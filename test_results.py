@@ -28,7 +28,16 @@ def test_the_differences_in_the_text_match_too():
     for name in ("A - D", "A - B"):
         for scores in SCORES:
             gap = scores["differences"][name]
-            assert f"{gap['difference']:.2f} ({gap['range'][0]:.2f} to {gap['range'][1]:.2f})" in README
+            ends = 3 if gap["range"][0] < 0.005 else 2  # 0.00 would look as if the range reached 0
+            assert f"{gap['difference']:.2f} ({gap['range'][0]:.{ends}f} to {gap['range'][1]:.{ends}f})" in README
+
+
+def test_how_many_groups_got_a_name():
+    groups = {place: record["name"] for place, record in json.loads((ROOT / "data" / "names.json").read_text(encoding="utf-8")).items() if "random" not in place}
+    names = [name for name in groups.values() if name]
+    about_sums = sum(bool(re.search("calculation|arithmetic", name, re.I)) for name in names)
+    assert f"gave {len(groups)} groups in the smaller model, and one was too small to test. That leaves {len(names)} names, and {about_sums} of them mention" in README
+    assert len(groups) - len(names) == 1
 
 
 def test_the_page_shows_what_is_in_the_files():

@@ -15,7 +15,7 @@ When a language model gets a maths problem wrong, do the numbers inside it show 
 | C. That change, minus the ordinary change | 0.01 (−0.01 to 0.03) | 0.01 (−0.02 to 0.04) |
 | D. The text alone | 0.03 (0.01 to 0.06) | 0.03 (0.01 to 0.06) |
 
-The score is the adjusted Rand index, with its 95% range. A beats D by 0.07 (0.03 to 0.10) in the smaller model and by 0.05 (0.02 to 0.09) in the larger one. A beats B by 0.05 (0.00 to 0.09), only just, and by 0.06 (0.02 to 0.10).
+The score is the adjusted Rand index, with its 95% range. A beats D by 0.07 (0.03 to 0.10) in the smaller model and by 0.05 (0.02 to 0.09) in the larger one. A beats B by 0.05 (0.002 to 0.093), only just, and by 0.06 (0.02 to 0.10).
 
 ## Round two: the model's own mistakes
 
@@ -65,13 +65,13 @@ I thought of these checks after seeing the results. `python more_checks.py` repe
 - **Early and late labels.** Steps 152 to 323 went in together, so I scored steps 1 to 151 and steps 152 to 326 separately. A leads the text in both parts: 0.12 against 0.03, then 0.10 against 0.02 in the smaller model, and 0.09 against 0.03, then 0.08 against 0.02 in the larger one.
 - **My labels.** Against Ojesh's labels, on the 74 grouped steps that he labelled, A scores 0.06 in the smaller model and 0.01 in the larger one. The text scores 0.01. In the smaller model that is a lead of 0.05 (−0.04 to 0.16), so 74 steps are too few to confirm the lead with his labels. In the larger model there is no lead (0.00, from −0.08 to 0.09).
 
-So the lead over the text looks fairly solid in the smaller model and shaky in the larger one.
+So the lead over the text is clearer in the smaller model, and it needs more labels from a second person.
 
 ### Can a language model name the groups?
 
 No. Gemini 3.5 Flash-Lite read 10 steps from a group and wrote a name and a description. Then it was asked, separately, which 5 of 10 new steps belonged to that group. With real groups it got **52%** right, and with groups made at random 51%. Guessing gets 50%, and the difference could be anywhere from −4 to 6 points.
 
-Of the 23 names, 17 mention calculation or arithmetic. Half of all the steps are calculation errors, so that doesn't tell the groups apart.
+The four ways gave 24 groups in the smaller model, and one was too small to test. That leaves 23 names, and 17 of them mention calculation or arithmetic. Half of all the steps are calculation errors, so that doesn't tell the groups apart.
 
 ### The guess
 
