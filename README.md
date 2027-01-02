@@ -111,6 +111,24 @@ When two fit, I pick the mistake that happened first.
 | Unjustified assumption | It relies on something neither given nor proved, such as a guessed value or a special case. |
 | Other | None of the above fits, or the step looks correct to me. |
 
+## Thanks
+
+**Ojesh Dwivedi** was this project's second person. He read 100 wrong algebra steps and named the mistake in each one by hand, without seeing my answers. Without him, there would be no way to know whether anyone else sees these mistakes the way I do. His labels did three things:
+
+- **They tested mine.** We gave the same label to 80 of 100, so the six kinds aren't only in my head.
+- **They showed where the kinds blur.** Of our 20 differences, 5 were steps that I called invalid logic and he called calculation errors.
+- **They set a fair target.** Our labels match each other at 0.59, which is a better top end for the groups than a perfect 1. They also show that the lead over the text still needs more labels to confirm it.
+
+Any mistakes that are left are mine.
+
+## Work this builds on
+
+- **[HPFA](https://arxiv.org/abs/2608.02026)** (Zhu and others). Starting from a correct and a failed solution to the same problem is their idea.
+- **[Math-Shepherd](https://arxiv.org/abs/2312.08935)** (Wang and others) and **[OmegaPRM](https://arxiv.org/abs/2406.06592)** (Luo and others) had already restarted solutions partway through. OmegaPRM also used restarts to search for the first error.
+- **[Paulo and others](https://arxiv.org/abs/2410.13928)** tested descriptions of features inside a model. My test of the names is much like theirs.
+- **[Orgad and others](https://arxiv.org/abs/2410.02707)** and **[Zheng, Wu and others](https://arxiv.org/abs/2610.28811)** are the closest work on finding errors from hidden states.
+- **The problems and models.** [MATH](https://arxiv.org/abs/2103.03874) (Hendrycks and others) has the algebra problems, [ProcessBench](https://arxiv.org/abs/2412.06559) (Zheng, Zhang and others) has round one's wrong steps, and the models are [Qwen2.5](https://arxiv.org/abs/2412.15115) (Qwen Team).
+
 ## How to run
 
 **Round two**, from the files in this repository (Python 3.11 or newer):
