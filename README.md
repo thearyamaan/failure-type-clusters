@@ -129,6 +129,8 @@ Any mistakes that are left are mine.
 - **[Orgad and others](https://arxiv.org/abs/2410.02707)** and **[Zheng, Wu and others](https://arxiv.org/abs/2610.28811)** are the closest work on finding errors from hidden states.
 - **The problems and models.** [MATH](https://arxiv.org/abs/2103.03874) (Hendrycks and others) has the algebra problems, [ProcessBench](https://arxiv.org/abs/2412.06559) (Zheng, Zhang and others) has round one's wrong steps, and the models are [Qwen2.5](https://arxiv.org/abs/2412.15115) (Qwen Team).
 
+The code and labels here are under the [MIT licence](LICENSE). The problems and steps from MATH and ProcessBench keep their own licences.
+
 ## How to run
 
 **Round two**, from the files in this repository (Python 3.11 or newer):
